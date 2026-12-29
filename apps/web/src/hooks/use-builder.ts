@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
 
 import { apiGet } from '@/lib/api'
-import type { Person } from '@/lib/types'
+import type { Builder } from '@/lib/types'
 
-export function useBuilder(login: string) {
+export function useBuilder(address: string) {
   return useQuery({
-    queryKey: ['builder', login],
-    queryFn: () => apiGet<Person>(`/builders/${encodeURIComponent(login)}`),
+    queryKey: ['builder', address],
+    queryFn: () => apiGet<Builder>(`/builders/${address}`),
   })
 }

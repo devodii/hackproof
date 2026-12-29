@@ -9,8 +9,7 @@ export interface PageContext {
 }
 
 export function currentPage(): PageContext {
-  const { search } = window.location
-  const pathname = window.location.pathname.replace(/^\/hackathon\/[^/]+/, '') || '/'
+  const { pathname, search } = window.location
   if (pathname.startsWith('/project/')) {
     return { kind: 'project', id: decodeURIComponent(pathname.slice('/project/'.length)) }
   }
@@ -31,11 +30,11 @@ function activeFilters(params: URLSearchParams) {
 
 const SUGGESTIONS: Partial<Record<PageKind, string[]>> = {
   home: [
-    'Who won, and what did they build?',
+    'Who won HackMeridian, and what did they build?',
     'Did the teams that deployed the most contracts win?',
-    'When was the busiest hour of the hackathon?',
+    'When was the busiest hour of the hack?',
     'Which Stellar tools did most teams build on?',
-    'What can I learn from the winners to prepare for the next one?',
+    'What can I learn from the winners to prepare for 2027?',
   ],
   project: [
     'Summarize this project',

@@ -1,10 +1,9 @@
-from datetime import UTC, datetime
+from datetime import datetime
 from typing import Any, Literal
 
 from hackproof.db import pool
-from hackproof.hackathon import hackathons
+from hackproof.hackathon import get_hackathon, places
 from hackproof.integrations.catalog import get_catalog
-from hackproof.scope import current, selected_slug
 from hackproof.sql_loader import load_sql
 
 TOP_BUILDERS = 12
@@ -21,7 +20,7 @@ Resource = Literal["projects", "contracts", "wasm", "failed"]
 
 
 def window() -> tuple[datetime, datetime]:
-    window = current().window
+    window = get_hackathon().window
     return window.start, window.end
 
 
@@ -42,13 +41,10 @@ async def list_page(
     awards: list[str] | None = None,
     project_ids: list[str] | None = None,
     winners: bool = False,
-    everywhere: bool = False,
     limit: int = 50,
     offset: int = 0,
 ) -> tuple[list[dict[str, Any]], int]:
-    hackathon = current()
-    placed = hackathon.places()
-    awards_of = {slug: item.places() for slug, item in hackathons().items()}
+    placed = places()
     wanted = project_ids
     if wanted is None and (winners or awards):
         wanted = [
@@ -70,7 +66,6 @@ async def list_page(
             languages,
             countries,
             activity,
-            None if everywhere else hackathon.slug,
         )
         if resource == "projects"
         else (*window(), q, account, project_id, limit, offset)
@@ -80,57 +75,14 @@ async def list_page(
     total = rows[0]["total"] if rows else 0
     items = [{k: v for k, v in dict(row).items() if k != "total"} for row in rows]
     if resource == "projects":
-        items = [
-            {
-                **item,
-                "award": awards_of.get(item["hackathon"], {}).get(item["project_id"]),
-            }
-            for item in items
-        ]
+        items = [{**item, "award": placed.get(item["project_id"])} for item in items]
     return items, total
-
-
-async def fetch_hackathons() -> list[dict[str, Any]]:
-    async with pool().acquire() as connection:
-        counts = {
-            row["hackathon"]: dict(row)
-            for row in await connection.fetch(load_sql("queries/hackathons"))
-        }
-    now = datetime.now(UTC)
-    return [
-        {
-            "slug": hackathon.slug,
-            "name": hackathon.name,
-            "summary": hackathon.summary,
-            "website": hackathon.website,
-            "location": hackathon.location,
-            "starts_at": hackathon.window.start,
-            "ends_at": hackathon.window.end,
-            "status": "upcoming"
-            if now < hackathon.window.start
-            else "live"
-            if now <= hackathon.window.end
-            else "past",
-            "indexed": hackathon.slug in counts,
-            "projects": counts.get(hackathon.slug, {}).get("projects", 0),
-            "verified_projects": counts.get(hackathon.slug, {}).get(
-                "verified_projects", 0
-            ),
-            "contracts": counts.get(hackathon.slug, {}).get("contracts", 0),
-            "winners": len(hackathon.awards),
-        }
-        for hackathon in hackathons().values()
-    ]
 
 
 async def fetch_stats() -> dict[str, int]:
     start, end = window()
     async with pool().acquire() as connection:
-        return dict(
-            await connection.fetchrow(
-                load_sql("queries/stats"), start, end, current().slug
-            )
-        )
+        return dict(await connection.fetchrow(load_sql("queries/stats"), start, end))
 
 
 async def fetch_links(full_name: str) -> list[dict[str, Any]]:
@@ -186,9 +138,7 @@ async def fetch_tools() -> list[dict[str, Any]]:
     async with pool().acquire() as connection:
         counts = {
             row["slug"]: row["projects"]
-            for row in await connection.fetch(
-                load_sql("queries/tools"), selected_slug()
-            )
+            for row in await connection.fetch(load_sql("queries/tools"))
         }
     return [
         {
@@ -204,9 +154,7 @@ async def fetch_integrations() -> list[dict[str, Any]]:
     async with pool().acquire() as connection:
         counts = {
             row["slug"]: row["projects"]
-            for row in await connection.fetch(
-                load_sql("queries/integrations"), selected_slug()
-            )
+            for row in await connection.fetch(load_sql("queries/integrations"))
         }
     return [
         {
@@ -222,31 +170,26 @@ async def fetch_countries(limit: int = 12) -> list[dict[str, Any]]:
     async with pool().acquire() as connection:
         return [
             dict(row)
-            for row in await connection.fetch(
-                load_sql("queries/countries"), limit, current().slug
-            )
+            for row in await connection.fetch(load_sql("queries/countries"), limit)
         ]
 
 
 async def fetch_wrapped() -> dict[str, Any]:
     start, end = window()
-    slug = current().slug
     agents = [
         login.lower() for agent in get_catalog().agents for login in agent.authors
     ]
     async with pool().acquire() as connection:
         totals = dict(
-            await connection.fetchrow(
-                load_sql("wrapped/totals"), agents, start, end, slug
-            )
+            await connection.fetchrow(load_sql("wrapped/totals"), agents, start, end)
         )
         operations = await connection.fetch(load_sql("wrapped/operations"), start, end)
-        teams = await connection.fetch(load_sql("wrapped/teams"), agents, slug)
+        teams = await connection.fetch(load_sql("wrapped/teams"), agents)
         multi_team = await connection.fetch(
-            load_sql("wrapped/builders"), agents, 2, MAX_BUILDERS, slug
+            load_sql("wrapped/builders"), agents, 2, MAX_BUILDERS
         )
         top = await connection.fetch(
-            load_sql("wrapped/builders"), agents, 1, TOP_BUILDERS, slug
+            load_sql("wrapped/builders"), agents, 1, TOP_BUILDERS
         )
     return {
         **totals,
@@ -263,9 +206,7 @@ async def fetch_agents() -> list[dict[str, Any]]:
     async with pool().acquire() as connection:
         counts = {
             row["slug"]: row["projects"]
-            for row in await connection.fetch(
-                load_sql("queries/agents"), selected_slug()
-            )
+            for row in await connection.fetch(load_sql("queries/agents"))
         }
     return [
         {
@@ -289,7 +230,6 @@ async def fetch_person(login: str) -> dict[str, Any] | None:
         "projects",
         tiers=["verified", "likely"],
         project_ids=list(commits),
-        everywhere=True,
         limit=len(commits),
     )
     if not projects:
