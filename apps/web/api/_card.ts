@@ -26,20 +26,6 @@ const dayYear = new Intl.DateTimeFormat('en', {
 const TIER = { verified: 'Verified on-chain', likely: 'Code only', possible: 'Possible' } as const
 const AWARD = { first: '1st place', 'runner-up': 'Runner-up' } as const
 
-interface Hackathon {
-  slug: string
-  name: string
-  summary: string | null
-  location: string | null
-  starts_at: string
-  ends_at: string
-  indexed: boolean
-  projects: number
-  verified_projects: number
-  contracts: number
-  winners: number
-}
-
 async function get<T>(api: string, path: string): Promise<T | null> {
   try {
     const response = await fetch(`${api}/api${path}`)
@@ -47,11 +33,6 @@ async function get<T>(api: string, path: string): Promise<T | null> {
   } catch {
     return null
   }
-}
-
-export function splitYear(name: string) {
-  const found = /^(.*?)\s*(\d{4})$/.exec(name)
-  return found ? { title: found[1], year: found[2] } : { title: name, year: null }
 }
 
 const plural = (count: number, word: string) => (count === 1 ? word : `${word}s`)
@@ -70,77 +51,61 @@ function clip(text: string | null, length: number) {
   return text.length > length ? `${text.slice(0, length - 1).trimEnd()}…` : text
 }
 
+const EVENT = { name: 'HackMeridian', year: '2026' }
+const EVENT_NAME = `${EVENT.name} ${EVENT.year}`
+const SUBTITLE = 'Every project matched to the contracts, accounts and commits behind it.'
+
 const LANDING: Card = {
   eyebrow: 'HackProof',
-  title: 'Stellar hackathons,',
-  accent: 'checked on-chain.',
-  subtitle: 'Every project matched to the contracts, accounts and commits behind it.',
+  title: EVENT.name,
+  accent: EVENT.year,
+  subtitle: SUBTITLE,
   stats: [],
   avatar: null,
   meter: null,
-  title_for_page: 'HackProof: Stellar hackathons, checked on-chain',
+  title_for_page: `${EVENT_NAME} on HackProof`,
 }
 
-async function landing(api: string): Promise<Card> {
-  const all = (await get<Hackathon[]>(api, '/hackathons')) ?? []
-  const indexed = all.filter((item) => item.indexed)
-  const total = (key: 'projects' | 'verified_projects' | 'contracts') =>
-    indexed.reduce((count, item) => count + item[key], 0)
-  const sum = (key: 'projects' | 'verified_projects' | 'contracts') => compact.format(total(key))
-  if (all.length === 0) return LANDING
-  return {
-    ...LANDING,
-    meter: {
-      lit: total('projects') ? total('verified_projects') / total('projects') : 0,
-      caption: `${sum('verified_projects')} of ${sum('projects')} projects verified on-chain`,
-    },
-    stats: [
-      { value: compact.format(all.length), label: 'hackathons' },
-      { value: sum('projects'), label: 'projects checked' },
-      { value: sum('verified_projects'), label: 'verified on-chain' },
-      { value: sum('contracts'), label: 'contracts linked' },
-    ],
-  }
+interface Stats {
+  projects: number
+  verified_projects: number
+  contracts: number
+  contributors: number
 }
 
-async function hackathon(api: string, id: string, page: string): Promise<Card> {
-  const found = ((await get<Hackathon[]>(api, '/hackathons')) ?? []).find(
-    (item) => item.slug === id,
-  )
-  if (!found) return landing(api)
-  const { title, year } = splitYear(found.name)
+async function event(api: string, page: string): Promise<Card> {
+  const [stats, window] = await Promise.all([
+    get<Stats>(api, '/stats'),
+    get<{ start: string; end: string }>(api, '/window'),
+  ])
   const wrapped = page === 'wrapped'
+  const card: Card = {
+    ...LANDING,
+    eyebrow: window ? range(window.start, window.end) : LANDING.eyebrow,
+    title: wrapped ? EVENT_NAME : EVENT.name,
+    accent: wrapped ? 'Wrapped' : EVENT.year,
+    title_for_page: wrapped ? `${EVENT_NAME} Wrapped on HackProof` : LANDING.title_for_page,
+  }
+  if (!stats) return card
   return {
-    eyebrow: [range(found.starts_at, found.ends_at), found.location].filter(Boolean).join('  ·  '),
-    title: wrapped ? `${found.name}` : title,
-    accent: wrapped ? 'Wrapped' : year,
-    subtitle: clip(found.summary, 110),
-    stats: found.indexed
-      ? [
-          { value: compact.format(found.projects), label: 'projects' },
-          { value: compact.format(found.verified_projects), label: 'verified on-chain' },
-          { value: compact.format(found.contracts), label: 'linked contracts' },
-          ...(found.winners ? [{ value: compact.format(found.winners), label: 'winners' }] : []),
-        ]
-      : [],
-    avatar: null,
-    meter: found.indexed
-      ? {
-          lit: found.projects ? found.verified_projects / found.projects : 0,
-          caption: `${compact.format(found.verified_projects)} of ${compact.format(found.projects)} projects verified on-chain`,
-        }
-      : null,
-    title_for_page: `${found.name}${wrapped ? ' Wrapped' : ''} on HackProof`,
+    ...card,
+    stats: [
+      { value: compact.format(stats.projects), label: 'projects' },
+      { value: compact.format(stats.verified_projects), label: 'verified on-chain' },
+      { value: compact.format(stats.contracts), label: 'linked contracts' },
+      { value: compact.format(stats.contributors), label: 'contributors' },
+    ],
+    meter: {
+      lit: stats.projects ? stats.verified_projects / stats.projects : 0,
+      caption: `${compact.format(stats.verified_projects)} of ${compact.format(stats.projects)} projects verified on-chain`,
+    },
   }
 }
 
 interface ProjectDetail {
   project: {
-    project_id: string
-    hackathon: string
     tier: keyof typeof TIER
     contracts: number
-    builders: number
     award: keyof typeof AWARD | null
     description: string | null
     owner_avatar: string | null
@@ -148,28 +113,24 @@ interface ProjectDetail {
   }
 }
 
-async function project(api: string, id: string, projectId: string): Promise<Card> {
-  const [detail, all] = await Promise.all([
-    get<ProjectDetail>(api, `/projects/${projectId}?hackathon=${encodeURIComponent(id)}`),
-    get<Hackathon[]>(api, '/hackathons'),
-  ])
-  if (!detail) return hackathon(api, id, '')
+async function project(api: string, projectId: string): Promise<Card> {
+  const detail = await get<ProjectDetail>(api, `/projects/${projectId}`)
+  if (!detail) return event(api, '')
   const item = detail.project
   const name = projectId.replace(/^repo:/, '')
-  const event = all?.find((entry) => entry.slug === id)?.name ?? id
   return {
-    eyebrow: [event, item.award ? AWARD[item.award] : null].filter(Boolean).join('  ·  '),
+    eyebrow: [EVENT_NAME, item.award ? AWARD[item.award] : null].filter(Boolean).join('  ·  '),
     title: name,
     accent: null,
     subtitle: clip(item.description, 150),
     stats: [
       { value: TIER[item.tier], label: 'evidence' },
-      { value: compact.format(item.contracts), label: 'contracts' },
+      { value: compact.format(item.contracts), label: plural(item.contracts, 'contract') },
       ...(item.language ? [{ value: item.language, label: 'language' }] : []),
     ],
     avatar: item.owner_avatar,
     meter: null,
-    title_for_page: `${name} at ${event}`,
+    title_for_page: `${name} at ${EVENT_NAME}`,
   }
 }
 
@@ -177,24 +138,22 @@ interface Person {
   login: string
   avatar_url: string | null
   contributions: number
-  projects: { project: { hackathon: string } }[]
+  projects: unknown[]
 }
 
-async function builder(api: string, login: string): Promise<Card> {
-  const person = await get<Person>(api, `/builders/${encodeURIComponent(login)}`)
-  if (!person) return landing(api)
-  const events = new Set(person.projects.map((entry) => entry.project.hackathon)).size
+async function contributor(api: string, login: string): Promise<Card> {
+  const person = await get<Person>(api, `/contributors/${encodeURIComponent(login)}`)
+  if (!person) return event(api, '')
   return {
-    eyebrow: 'Builder',
+    eyebrow: `${EVENT_NAME}  ·  Contributor`,
     title: person.login,
     accent: null,
-    subtitle: 'Everything this builder shipped at Stellar hackathons, across every event.',
+    subtitle: `Everything this builder shipped at ${EVENT_NAME}.`,
     stats: [
       {
         value: compact.format(person.projects.length),
         label: plural(person.projects.length, 'project'),
       },
-      { value: compact.format(events), label: events === 1 ? 'hackathon' : 'hackathons' },
       {
         value: compact.format(person.contributions),
         label: plural(person.contributions, 'commit'),
@@ -202,7 +161,37 @@ async function builder(api: string, login: string): Promise<Card> {
     ],
     avatar: person.avatar_url,
     meter: null,
-    title_for_page: `${person.login} on HackProof`,
+    title_for_page: `${person.login} at ${EVENT_NAME}`,
+  }
+}
+
+interface Account {
+  projects: unknown[]
+  contracts: unknown[]
+}
+
+async function account(api: string, address: string): Promise<Card> {
+  const found = await get<Account>(api, `/builders/${encodeURIComponent(address)}`)
+  if (!found) return event(api, '')
+  const name = `${address.slice(0, 6)}…${address.slice(-6)}`
+  return {
+    eyebrow: `${EVENT_NAME}  ·  Testnet account`,
+    title: name,
+    accent: null,
+    subtitle: 'What this account did on Stellar testnet during the hack window.',
+    stats: [
+      {
+        value: compact.format(found.projects.length),
+        label: plural(found.projects.length, 'project'),
+      },
+      {
+        value: compact.format(found.contracts.length),
+        label: plural(found.contracts.length, 'contract'),
+      },
+    ],
+    avatar: null,
+    meter: null,
+    title_for_page: `${name} at ${EVENT_NAME}`,
   }
 }
 
@@ -214,18 +203,18 @@ interface Integration {
 }
 
 async function integration(api: string, slug: string): Promise<Card> {
-  const [list, all] = await Promise.all([
+  const [list, stats] = await Promise.all([
     get<Integration[]>(api, '/integrations'),
-    get<Hackathon[]>(api, '/hackathons'),
+    get<Stats>(api, '/stats'),
   ])
   const found = (list ?? []).find((item) => item.slug === slug)
-  if (!found) return landing(api)
-  const total = (all ?? []).reduce((count, item) => count + (item.indexed ? item.projects : 0), 0)
+  if (!found) return event(api, '')
+  const total = stats?.projects ?? 0
   return {
     eyebrow: `Integration  ·  ${found.category}`,
     title: found.name,
     accent: null,
-    subtitle: 'Which hackathon projects use it, and how, checked against the chain.',
+    subtitle: `Which ${EVENT_NAME} projects use it, and how, checked against the chain.`,
     stats: [{ value: compact.format(found.projects), label: 'projects using it' }],
     avatar: null,
     meter: total
@@ -234,20 +223,19 @@ async function integration(api: string, slug: string): Promise<Card> {
           caption: `${compact.format(found.projects)} of ${compact.format(total)} projects use it`,
         }
       : null,
-    title_for_page: `${found.name} on HackProof`,
+    title_for_page: `${found.name} at ${EVENT_NAME}`,
   }
 }
 
 export async function describe(api: string, path: string): Promise<Card> {
   const parts = path.split('/').filter(Boolean).map(decodeURIComponent)
-  const [first, second, third, ...rest] = parts
-  if (first === 'hackathon' && second) {
-    if (third === 'project' && rest.length > 0) return project(api, second, rest.join('/'))
-    return hackathon(api, second, third ?? '')
-  }
-  if (first === 'builder' && second) return builder(api, second)
+  const [first, second] = parts
+  if (first === 'wrapped') return event(api, first)
+  if (first === 'project' && second) return project(api, parts.slice(1).join('/'))
+  if (first === 'contributor' && second) return contributor(api, second)
+  if (first === 'builder' && second) return account(api, second)
   if (first === 'integration' && second) return integration(api, second)
-  return landing(api)
+  return event(api, '')
 }
 
 export function descriptionOf(card: Card) {
