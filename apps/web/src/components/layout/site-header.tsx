@@ -20,13 +20,15 @@ export function SiteHeader() {
             to="/?award=first&award=runner-up"
             className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
           >
-            <CrownIcon className="size-3.5" /> Winners
+            <CrownIcon className="size-3.5" />{' '}
+            <span className="sr-only sm:not-sr-only">Winners</span>
           </Link>
           <Link
             to="/wrapped"
             className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
           >
-            <SparklesIcon className="size-3.5" /> Wrapped
+            <SparklesIcon className="size-3.5" />{' '}
+            <span className="sr-only sm:not-sr-only">Wrapped</span>
           </Link>
           <IntegrationsMenu />
           <a
@@ -35,7 +37,8 @@ export function SiteHeader() {
             rel="noreferrer"
             className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
           >
-            Open Source <ExternalLinkIcon className="size-3.5" />
+            <span className="sr-only sm:not-sr-only">Open Source</span>{' '}
+            <ExternalLinkIcon className="size-3.5" />
           </a>
           <Button
             variant="ghost"
