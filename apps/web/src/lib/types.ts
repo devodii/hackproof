@@ -2,7 +2,7 @@ import type { components, Project } from '@/lib/api-schema'
 
 export type {
   Adopter,
-  Account,
+  Builder,
   CaptureCount,
   CheckCount,
   Contract,
@@ -14,7 +14,6 @@ export type {
   DependencyFingerprint,
   EcosystemTool,
   FailedTx,
-  HackathonSummary,
   Integration,
   IntegrationDepth,
   IntegrationDetail,

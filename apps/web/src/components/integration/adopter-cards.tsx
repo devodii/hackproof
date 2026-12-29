@@ -1,6 +1,6 @@
 import { ArrowUpRightIcon } from 'lucide-react'
 import { useState } from 'react'
-import { Link } from '@/components/hackathon/hackathon-link'
+import { Link } from 'react-router'
 
 import { CheckStatus } from '@/components/integration/check-status'
 import { Reveal } from '@/components/integration/reveal'
@@ -9,24 +9,19 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { useHackathons } from '@/hooks/use-hackathons'
 import { projectName } from '@/lib/format'
-import { hackathonPath } from '@/lib/hackathon'
 import type { Adopter } from '@/lib/types'
 
 const SIGNALS_SHOWN = 5
 const CAPTURES_SHOWN = 4
 const INITIAL = 12
 
-function AdopterCard({ adopter, hackathon }: { adopter: Adopter; hackathon?: string }) {
+function AdopterCard({ adopter }: { adopter: Adopter }) {
   const signals = adopter.profile.signals
   const captures = Object.values(adopter.profile.captures).flat()
 
   return (
-    <Link
-      to={hackathonPath(adopter.hackathon, `/project/${adopter.project_id}`)}
-      className="group block h-full"
-    >
+    <Link to={`/project/${adopter.project_id}`} className="group block h-full">
       <Card className="h-full transition-all group-hover:-translate-y-0.5 group-hover:ring-primary/50">
         <CardContent className="flex h-full flex-col gap-3">
           <div className="flex items-start justify-between gap-3">
@@ -39,9 +34,8 @@ function AdopterCard({ adopter, hackathon }: { adopter: Adopter; hackathon?: str
                 <span translate="no" className="truncate font-medium">
                   {projectName(adopter.project_id)}
                 </span>
-                <span className="truncate text-xs text-muted-foreground">
+                <span className="text-xs text-muted-foreground">
                   {adopter.language ?? 'Unknown'}
-                  {hackathon && <span translate="no"> · {hackathon}</span>}
                 </span>
               </div>
             </div>
@@ -78,8 +72,6 @@ function AdopterCard({ adopter, hackathon }: { adopter: Adopter; hackathon?: str
 
 export function AdopterCards({ adopters }: { adopters: Adopter[] }) {
   const [all, setAll] = useState(false)
-  const { data: hackathons = [] } = useHackathons()
-  const names = Object.fromEntries(hackathons.map((item) => [item.slug, item.name]))
   const shown = all ? adopters : adopters.slice(0, INITIAL)
 
   return (
@@ -91,7 +83,7 @@ export function AdopterCards({ adopters }: { adopters: Adopter[] }) {
             delay={Math.min(index, 5) * 0.05}
             className="h-full min-w-0"
           >
-            <AdopterCard adopter={adopter} hackathon={names[adopter.hackathon]} />
+            <AdopterCard adopter={adopter} />
           </Reveal>
         ))}
       </div>

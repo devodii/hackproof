@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from hackproof.chat.briefs import Page
 from hackproof.chat.prompts import prompt
 from hackproof.chat.tools import TOOL_SPECS, WEB_SEARCH, run_tool
-from hackproof.scope import current
+from hackproof.hackathon import get_hackathon
 
 MAX_STEPS = 6
 MAX_TOKENS = 2048
@@ -78,15 +78,9 @@ def web_search_events(block: Any) -> Iterator[str]:
 async def stream_reply(
     client: AsyncAnthropic, model: str, messages: list[dict[str, Any]], page: str = ""
 ) -> AsyncIterator[str]:
-    hackathon = current()
-    window = hackathon.window
+    window = get_hackathon().window
     system = prompt(
-        "system",
-        hackathon=hackathon.name,
-        about=hackathon.about or "Nothing is on file. Use web search for background.",
-        start=window.start.isoformat(),
-        end=window.end.isoformat(),
-        page=page,
+        "system", start=window.start.isoformat(), end=window.end.isoformat(), page=page
     )
     yield event({"type": "start", "messageId": uuid4().hex})
 
