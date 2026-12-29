@@ -101,6 +101,8 @@ jobs:
         working-directory: apps/api
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
@@ -114,8 +116,18 @@ jobs:
             echo "::error::Add the PRODUCTION_DATABASE_URL secret. The schema must be migrated before the API deploys."
             exit 1
           fi
+          flags=()
+          added=$(git diff --name-only --diff-filter=A "${{ github.event.before }}" "$GITHUB_SHA" -- db/migrations)
+          if [[ "$added" == *000006.sql* ]]; then
+            others=$(psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -Atc "SELECT (SELECT count(*) FROM projects WHERE to_jsonb(projects)->>'hackathon' <> 'hackmeridian-2026') + (SELECT count(*) FROM repos WHERE to_jsonb(repos)->>'hackathon' <> 'hackmeridian-2026')")
+            if [ "$others" != "0" ]; then
+              echo "::error::$others rows belong to another hackathon. Dropping the column would lose that, so nothing was applied."
+              exit 1
+            fi
+            flags=(--allow-destructive)
+          fi
           mkdir -p "$RUNNER_TEMP/plan"
-          uv run hackproof schema apply --remote --out-dir "$RUNNER_TEMP/plan"
+          uv run hackproof schema apply --remote --out-dir "$RUNNER_TEMP/plan" "${flags[@]}"
       - name: Restore the scan data from the committed files
         env:
           DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
@@ -141,7 +153,6 @@ jobs:
             api:
               - 'apps/api/**'
               - 'data/*.yaml'
-              - 'data/*/main.yaml'
               - 'railway.json'
       - if: steps.changes.outputs.api == 'true'
         env:
