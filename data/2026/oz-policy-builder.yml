@@ -172,6 +172,6 @@ chain:
     file_url: https://github.com/untangledfinance/oz-policy-builder/blob/HEAD/evidence/e38-probe.json
 contributors:
 - login: credio-agent
-  contributions: 189
+  contributions: 205
 - login: Tuanm
   contributions: 33

@@ -9,7 +9,7 @@ language: TypeScript
 created_at: '2026-10-26T02:14:44Z'
 owner: jxsu404
 track: genesis
-track_declared: true
+track_declared: false
 evidence_tier: verified
 commits_in_window: 57
 stack:

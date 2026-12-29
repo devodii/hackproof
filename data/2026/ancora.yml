@@ -7,6 +7,7 @@ description: A finance account for any organization that feels like a modern ban
   Organizations set their own rules; the account enforces them.
 homepage: https://ancora-gray.vercel.app
 language: TypeScript
+license: Apache-2.0
 created_at: '2026-10-25T12:13:56Z'
 owner: raglibol-re
 track: genesis
@@ -15,7 +16,7 @@ evidence_tier: verified
 commits_in_window: 78
 stack:
   soroban-sdk: null
-  '@stellar/stellar-sdk': 16.3.1
+  '@stellar/stellar-sdk': 16.4.1
   '@creit.tech/stellar-wallets-kit': 2.7.1
 integrations:
 - slug: stellar-wallets-kit
@@ -86,4 +87,4 @@ chain:
     file_url: https://github.com/raglibol-re/ancora/blob/HEAD/README.md
 contributors:
 - login: raglibol-re
-  contributions: 100
+  contributions: 202

@@ -3,8 +3,8 @@ event: hackmeridian-2026
 canonical_id: pkg:github/WritzProtocol/writz
 repo_url: https://github.com/WritzProtocol/writz
 name: writz
-description: Trustless Bitcoin DeFi on Stellar - zk private BTC collateral lending. Native BTC via Bitcoin Script + SPV on
-  Soroban, positions hidden behind Groth16 proofs. No bridge, no custodian, no wrapped tokens.
+description: Bitcoin lending on Stellar. Native BTC stays on Bitcoin, verified by an on-chain light client on Soroban, and
+  borrowers receive USDC. No bridge, no custodian, no wrapped tokens.
 homepage: https://writz.xyz
 language: TypeScript
 license: Apache-2.0
@@ -14,16 +14,15 @@ topics:
 - lending
 - soroban
 - stellar
-- zero-knowledge-proofs
 created_at: '2026-06-23T05:32:39Z'
 owner: WritzProtocol
-track: scale
-track_declared: true
+track: genesis
+track_declared: false
 evidence_tier: verified
 commits_in_window: 42
 stack:
   soroban-sdk: null
-  '@stellar/stellar-sdk': ^16.4.1
+  '@stellar/stellar-sdk': ^16.0.1
   '@creit.tech/stellar-wallets-kit': ^2.4.0
 integrations:
 - slug: stellar-wallets-kit
@@ -134,10 +133,10 @@ chain:
     file_url: https://github.com/WritzProtocol/writz/blob/HEAD/relayer/README.md
 contributors:
 - login: salazarsebas
-  contributions: 106
+  contributions: 138
 - login: miguelnietoa
-  contributions: 101
+  contributions: 128
 - login: Josue19-08
   contributions: 36
 - login: KevinMB0220
-  contributions: 15
+  contributions: 24

@@ -45,6 +45,6 @@ chain:
     file_url: https://github.com/Shamba-Records-Limited/microvault/blob/HEAD/scripts/upgrade-vault-share-pricing.sh
 contributors:
 - login: mugane-dj
-  contributions: 595
+  contributions: 635
 - login: Wesley534
   contributions: 2

@@ -6,6 +6,7 @@ name: keystone
 description: Tokenized money market fund collateral on Stellar — Soroban contracts, keeper and margin call simulations.
 homepage: https://keystone-eta-ebon.vercel.app
 language: TypeScript
+license: MIT
 topics:
 - collateral-management
 - hackmeridian
@@ -155,7 +156,7 @@ chain:
     file_url: https://github.com/Lagouze/keystone/blob/HEAD/README.md
 contributors:
 - login: Lagouze
-  contributions: 90
+  contributions: 100
 - login: user-asus
   contributions: 31
 - login: Liel2201

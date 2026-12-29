@@ -13,8 +13,7 @@ track_declared: false
 evidence_tier: verified
 commits_in_window: 46
 stack:
-  soroban-sdk: '28'
-  '@stellar/stellar-sdk': ^17.2.0
+  soroban-sdk: '22'
 agents:
 - slug: cursor
   name: Cursor
@@ -39,7 +38,7 @@ contributors:
 - login: OtowoSamuel
   contributions: 617
 - login: agnesnaomiolim-cloud
-  contributions: 338
+  contributions: 339
 - login: yinkscss
   contributions: 82
 - login: esthertitilayo-dev
@@ -181,6 +180,8 @@ contributors:
 - login: DanielTobiDev
   contributions: 5
 - login: Mmesolove
+  contributions: 5
+- login: Princeadim
   contributions: 5
 - login: Rayhab2000
   contributions: 5

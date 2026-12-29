@@ -13,7 +13,7 @@ evidence_tier: verified
 commits_in_window: 1
 stack:
   soroban-sdk: null
-  '@stellar/stellar-sdk': ^16.3.1
+  '@stellar/stellar-sdk': ~16.4.1
   '@creit.tech/stellar-wallets-kit': ^2.7.1
 integrations:
 - slug: stellar-wallets-kit
@@ -70,4 +70,4 @@ chain:
     method: wasm_meta
 contributors:
 - login: arturete58-sys
-  contributions: 63
+  contributions: 105

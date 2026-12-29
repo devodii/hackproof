@@ -14,7 +14,7 @@ evidence_tier: verified
 commits_in_window: 87
 stack:
   soroban-sdk: 27.0.1
-  '@stellar/stellar-sdk': ^16.0.1
+  '@stellar/stellar-sdk': ^16.4.1
   '@creit.tech/stellar-wallets-kit': ^2.7.1
 integrations:
 - slug: stellar-wallets-kit
@@ -87,4 +87,4 @@ chain:
     file_url: https://github.com/Klorenn/LOOT/blob/HEAD/bot/attack.mjs
 contributors:
 - login: Klorenn
-  contributions: 124
+  contributions: 166

@@ -3,8 +3,21 @@ event: hackmeridian-2026
 canonical_id: pkg:github/Lendara-Org/lendara-shield
 repo_url: https://github.com/Lendara-Org/lendara-shield
 name: lendara-shield
+description: 'Compliant privacy layer for Stellar: connects any SEP-24 anchor to a Stellar Private Payments pool so deposits
+  land as a private balance.'
+homepage: https://lendara-shield.duckdns.org/en
 language: Rust
 license: Apache-2.0
+topics:
+- compliance
+- fintech
+- nextjs
+- privacy
+- rust
+- soroban
+- stellar
+- zero-knowledge
+- stellar-private-payments
 created_at: '2026-10-25T20:20:21Z'
 owner: Lendara-Org
 track: genesis
@@ -104,8 +117,8 @@ chain:
     file_url: https://github.com/Lendara-Org/lendara-shield/blob/HEAD/README.md
 contributors:
 - login: AnoukRImola
-  contributions: 110
+  contributions: 136
 - login: mariaelisaaraya
-  contributions: 16
+  contributions: 56
 - login: barolivera
   contributions: 1

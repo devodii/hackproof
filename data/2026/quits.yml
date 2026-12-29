@@ -47,6 +47,6 @@ chain:
     file_url: https://github.com/karlostoteles/QUITS/blob/HEAD/contracts/deployments/testnet.json
 contributors:
 - login: carlosdelafi
-  contributions: 35
+  contributions: 36
 - login: karlostoteles
   contributions: 5
