@@ -9,7 +9,7 @@ license: MIT
 created_at: '2026-10-25T11:44:22Z'
 owner: grmkris
 track: genesis
-track_declared: false
+track_declared: true
 evidence_tier: verified
 commits_in_window: 393
 stack:
@@ -116,4 +116,4 @@ chain:
     file_url: https://github.com/grmkris/hack-meridian-2026/blob/HEAD/README.md
 contributors:
 - login: grmkris
-  contributions: 402
+  contributions: 400

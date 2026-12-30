@@ -11,7 +11,7 @@ owner: NUNRIBHAC
 track: genesis
 track_declared: false
 evidence_tier: verified
-commits_in_window: 46
+commits_in_window: 23
 stack:
   soroban-sdk: null
   '@stellar/stellar-sdk': ^17.4.0
@@ -63,8 +63,6 @@ chain:
     file_url: https://github.com/NUNRIBHAC/rwa-crowdfund-stellar/blob/HEAD/README.md
 contributors:
 - login: NUNRIBHAC
-  contributions: 1326
-- login: weblate
-  contributions: 30
+  contributions: 28
 - login: nuno
   contributions: 1

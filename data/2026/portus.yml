@@ -5,13 +5,6 @@ repo_url: https://github.com/AzrielTheHellrazor/portus
 name: portus
 description: Portus — Institutional multi-currency corporate treasury on Stellar
 language: TypeScript
-topics:
-- defi
-- fintech
-- soroban
-- stellar
-- treasury
-- typescript
 created_at: '2026-10-26T10:20:56Z'
 owner: AzrielTheHellrazor
 track: genesis
