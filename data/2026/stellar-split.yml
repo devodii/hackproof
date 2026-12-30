@@ -100,13 +100,13 @@ chain:
     file_url: https://github.com/Michella-stack/Stellar-Split/blob/HEAD/README.md
 contributors:
 - login: vestival
-  contributions: 162
+  contributions: 155
 - login: damcb1
   contributions: 110
-- login: Michella-stack
-  contributions: 24
 - login: alvi103-png
   contributions: 13
+- login: Michella-stack
+  contributions: 12
 - login: SofiiaVarich
   contributions: 11
 - login: claude

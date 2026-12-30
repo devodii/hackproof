@@ -12,6 +12,7 @@ evidence_tier: verified
 commits_in_window: 232
 stack:
   soroban-sdk: null
+  stellar-strkey: 0.0.16
   '@stellar/stellar-sdk': 16.3.1
   '@stellar/freighter-api': ^6.0.1
   '@creit.tech/stellar-wallets-kit': 2.7.1

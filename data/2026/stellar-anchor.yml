@@ -18,8 +18,6 @@ track: genesis
 track_declared: false
 evidence_tier: verified
 commits_in_window: 8
-stack:
-  '@stellar/stellar-sdk': 13.3.0
 chain:
   contracts: 0
   wasm_uploads: 0
@@ -42,4 +40,4 @@ chain:
     file_url: https://github.com/slimepay/stellar-anchor/blob/HEAD/docs/TRANCHE1_EVIDENCE.md
 contributors:
 - login: jhmeel
-  contributions: 33
+  contributions: 26

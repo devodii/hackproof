@@ -3,18 +3,16 @@ event: hackmeridian-2026
 canonical_id: pkg:github/karagozemin/LATCH
 repo_url: https://github.com/karagozemin/LATCH
 name: LATCH
-description: LATCH is a minimal onchain payment-authorization primitive. A payer escrows USDC for one recipient and chooses
-  an expiry. The recipient may capture some or all of that balance before expiry; at or after expiry, the payer may reclaim
-  anything left.
-homepage: https://latch-arc.vercel.app
-language: Solidity
-license: MIT
+description: Merchant-bound payment reservations on Stellar. Reserve spending capacity without transferring funds; merchants
+  capture only what’s owed. Built with Soroban.
+homepage: https://latch-ui.vercel.app
+language: TypeScript
 created_at: '2026-10-19T13:22:19Z'
 owner: karagozemin
 track: genesis
 track_declared: true
 evidence_tier: verified
-commits_in_window: 0
+commits_in_window: 33
 stack:
   soroban-sdk: null
   '@stellar/stellar-sdk': 17.2.1

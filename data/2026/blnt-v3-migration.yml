@@ -3,7 +3,7 @@ event: hackmeridian-2026
 canonical_id: pkg:github/BLNT-Protocol/blnt-v3-migration
 repo_url: https://github.com/BLNT-Protocol/blnt-v3-migration
 name: blnt-v3-migration
-description: BLNT V3 migration
+description: BLNT v3 migration
 language: Shell
 license: AGPL-3.0
 created_at: '2026-07-23T06:34:14Z'
@@ -83,4 +83,4 @@ chain:
     file_url: https://github.com/BLNT-Protocol/blnt-v3-migration/blob/HEAD/deployments/testnet-source-verification.json
 contributors:
 - login: levinson
-  contributions: 206
+  contributions: 169

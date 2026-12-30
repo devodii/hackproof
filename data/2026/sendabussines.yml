@@ -5,14 +5,10 @@ repo_url: https://github.com/SendaLabs/SendaBussines
 name: SendaBussines
 homepage: https://senda-bussines.vercel.app
 language: TypeScript
-topics:
-- b2b
-- defi
-- stellar
 created_at: '2026-10-25T18:42:05Z'
 owner: SendaLabs
 track: genesis
-track_declared: false
+track_declared: true
 evidence_tier: likely
 commits_in_window: 31
 stack:
@@ -123,9 +119,9 @@ chain:
   accounts: []
   evidence: []
 contributors:
-- login: delfinacorr
-  contributions: 21
 - login: Nicobustelo
   contributions: 19
+- login: delfinacorr
+  contributions: 8
 - login: mlo-aa
   contributions: 4

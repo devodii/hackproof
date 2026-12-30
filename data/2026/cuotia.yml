@@ -54,6 +54,4 @@ chain:
     file_url: https://github.com/fredericjasmin/cuotia/blob/HEAD/docs/ideathon/entrega-ideathon.md
 contributors:
 - login: fredericjasmin
-  contributions: 29
-- login: bushcoding
-  contributions: 4
+  contributions: 12
